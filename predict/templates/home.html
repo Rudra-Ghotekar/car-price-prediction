@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚗 CarPrice AI - Instant Valuation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --bg-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --glass-bg: rgba(255, 255, 255, 0.25);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --text-primary: #1a1a2e;
+      --text-secondary: #16213e;
+      --accent: #00d4ff;
+      --accent-glow: rgba(0, 212, 255, 0.5);
+      --success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      --petrol: linear-gradient(135deg, #ff6b6b, #ffa500);
+      --diesel: linear-gradient(135deg, #4ecdc4, #44a08d);
+      --auto: linear-gradient(135deg, #a8e6cf, #88d8a3);
+      --manual: linear-gradient(135deg, #ffecd2, #fcb69f);
+      --shadow-lg: 0 25px 45px rgba(0, 0, 0, 0.1);
+      --shadow-xl: 0 35px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 0%, transparent 50%),
+        linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+      color: white;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.05)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.08)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, #e0e7ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      letter-spacing: -2px;
+    }
+
+    .hero p {
+      font-size: 1.3rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 32px;
+      padding: 40px;
+      box-shadow: var(--shadow-xl);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 50px 100px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      position: relative;
+    }
+
+    .form-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      opacity: 0.9;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 16px 20px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      color: white;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+      background-position: right 12px center;
+      background-repeat: no-repeat;
+      background-size: 16px;
+      padding-right: 48px;
+    }
+
+    .form-group input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* Custom Select Styling */
+    .fuel-group select:focus { border-color: #ffa500; box-shadow: 0 0 0 4px rgba(255, 165, 0, 0.3); }
+    .trans-group select:focus { border-color: #88d8a3; box-shadow: 0 0 0 4px rgba(136, 216, 163, 0.3); }
+
+    .fuel-petrol option[value="Petrol"] { color: #ff6b6b; }
+    .fuel-diesel option[value="Diesel"] { color: #4ecdc4; }
+
+    .predict-btn {
+      background: linear-gradient(135deg, var(--accent) 0%, #00b7eb 100%);
+      border: none;
+      padding: 20px 40px;
+      border-radius: 25px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 20px 40px rgba(0, 212, 255, 0.3);
+    }
+
+    .predict-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 30px 60px rgba(0, 212, 255, 0.4);
+    }
+
+    .predict-btn:active {
+      transform: translateY(-2px);
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, rgba(17, 153, 142, 0.2), rgba(56, 239, 125, 0.2));
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(56, 239, 125, 0.3);
+      border-radius: 28px;
+      padding: 32px;
+      text-align: center;
+      margin-top: 24px;
+      animation: slideInUp 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .result-price {
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #38ef7d, #11998e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 12px 0;
+    }
+
+    .floating-icons {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .floating-icon {
+      position: absolute;
+      font-size: 2rem;
+      opacity: 0.1;
+      animation: float 20s infinite linear;
+    }
+
+    .floating-icon:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+    .floating-icon:nth-child(2) { top: 60%; right: 15%; animation-delay: -5s; }
+    .floating-icon:nth-child(3) { bottom: 20%; left: 20%; animation-delay: -10s; }
+    .floating-icon:nth-child(4) { top: 40%; right: 10%; animation-delay: -15s; }
+
+    @keyframes float {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+      100% { transform: translateY(0px) rotate(360deg); }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 16px; }
+      .glass-card { padding: 24px 20px; }
+      .form-grid { grid-template-columns: 1fr; gap: 20px; }
+      .hero h1 { letter-spacing: -1px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-icons">
+    <i class="fas fa-car floating-icon"></i>
+    <i class="fas fa-car-side floating-icon"></i>
+    <i class="fas fa-gas-pump floating-icon"></i>
+    <i class="fas fa-tachometer-alt floating-icon"></i>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <h1><i class="fas fa-bolt"></i> CarPrice AI</h1>
+      <p>Get instant, accurate car valuations powered by cutting-edge AI. Just enter your details and get your price in seconds.</p>
+    </div>
+
+    <div class="glass-card">
+      <form method="POST" action="">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group">
+            <label><i class="fas fa-car"></i> Brand</label>
+            <input type="text" name="brand" placeholder="Toyota" required />
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-tag"></i> Model</label>
+            <input type="text" name="model_name" placeholder="Corolla" required />
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-calendar"></i> Year</label>
+            <input type="number" name="year" placeholder="2020" required />
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-tachometer-alt"></i> KM Driven</label>
+            <input type="number" name="kilometers" placeholder="45000" required />
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-exclamation-triangle"></i> Accidental</label>
+            <select name="accidental" required>
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+
+          <div class="form-group trans-group">
+            <label><i class="fas fa-cogs"></i> Transmission</label>
+            <select name="transmission" required>
+              <option value="">Select Transmission</option>
+              <option value="Manual">Manual</option>
+              <option value="Automatic">Automatic</option>
+            </select>
+          </div>
+
+          <div class="form-group fuel-group">
+            <label><i class="fas fa-gas-pump"></i> Fuel Type</label>
+            <select name="fuel_type" required>
+              <option value="">Select Fuel</option>
+              <option value="Petrol">Petrol</option>
+              <option value="Diesel">Diesel</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-user"></i> Owner</label>
+            <input type="text" name="owner" placeholder="First Owner" required />
+          </div>
+        </div>
+
+        <button type="submit" class="predict-btn">
+          <i class="fas fa-rocket"></i> Predict Price
+        </button>
+      </form>
+
+      {% if price %}
+      <div class="result-card">
+        <h2 style="margin: 0 0 8px; font-size: 1.4rem; opacity: 0.95;">
+          <i class="fas fa-award"></i> Your Car Value
+        </h2>
+        <div class="result-price">₹{{ price|floatformat:0 }}</div>
+        <p style="margin: 0; opacity: 0.8; font-size: 1.1rem;">
+          Accurate AI-powered prediction
+        </p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
